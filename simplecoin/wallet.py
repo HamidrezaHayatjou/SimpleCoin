@@ -39,3 +39,77 @@ def load_node_url():
         pass
     return DEFAULT_NODE_URL
 
+def wallet():
+    response = None
+
+    while response not in ["1", "2", "3", "4", "5"]:
+        response = input(
+            """What do you want to do?
+1. Generate new wallet
+2. Send coins to another wallet
+3. Check blockchain
+4. Check wallet balance
+5. Quit
+
+Selection: """
+        )
+
+    if response == "1":
+        print("""
+=========================================
+IMPORTANT: save these credentials safely.
+=========================================
+""")
+        generate_ECDSA_keys()
+
+    elif response == "2":
+        addr_from = input("Sender wallet address:\n").strip()
+        private_key = input("Private key:\n").strip()
+        addr_to = input("Destination wallet address:\n").strip()
+        amount = input("Amount:\n").strip()
+
+        print("\nTransaction Summary")
+        print("-------------------")
+        print(f"From   : {addr_from}")
+        print(f"To     : {addr_to}")
+        print(f"Amount : {amount}")
+
+        confirm = input("\nProceed? [y/n]: ")
+        if confirm.lower() == "y":
+            send_transaction(addr_from, private_key, addr_to, amount)
+
+    elif response == "3":
+        check_transactions()
+        return wallet()
+
+    elif response == "4":
+        address = input("Wallet address:\n").strip()
+        try:
+            res = requests.get(
+                f"{load_node_url()}/blocks",
+                timeout=REQUEST_TIMEOUT
+            )
+
+            chain = res.json()
+
+            balance = 0.0
+
+            for block in chain:
+                txs = block.get("transactions", [])
+
+                for tx in txs:
+                    if tx.get("to") == address:
+                        balance += float(tx.get("amount", 0))
+
+                    if tx.get("from") == address:
+                        balance -= float(tx.get("amount", 0))
+
+            print(f"\nCurrent balance: {balance}\n")
+
+        except Exception as e:
+            print(f"Unable to calculate balance: {e}")
+
+        return wallet()
+
+    else:
+        quit()
