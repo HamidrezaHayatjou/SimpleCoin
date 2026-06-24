@@ -246,3 +246,35 @@ def generate_ECDSA_keys():
     print(
         f"Wallet saved to {filename}"
     )
+
+def sign_ECDSA_msg(
+    private_key,
+    addr_from=None,
+    addr_to=None,
+    amount=None
+):
+
+    timestamp = str(round(time.time()))
+
+    message_dict = {
+        "from": addr_from,
+        "to": addr_to,
+        "amount": amount,
+        "timestamp": timestamp
+    }
+
+    message = json.dumps(
+        message_dict,
+        sort_keys=True
+    )
+
+    sk = ecdsa.SigningKey.from_string(
+        bytes.fromhex(private_key),
+        curve=ecdsa.SECP256k1
+    )
+
+    signature = base64.b64encode(
+        sk.sign(message.encode())
+    )
+
+    return signature, message
