@@ -179,3 +179,39 @@ def send_transaction(addr_from, private_key, addr_to, amount):
 
     except Exception as e:
         print(f"Transaction failed: {e}")
+
+def check_transactions():
+    try:
+        res = requests.get(
+            f"{load_node_url()}/blocks",
+            timeout=REQUEST_TIMEOUT
+        )
+
+        parsed = res.json()
+
+        print("\nBlockchain Summary")
+        print("------------------")
+        print(f"Blocks: {len(parsed)}")
+
+        tx_count = 0
+
+        for block in parsed:
+            tx_count += len(block.get("transactions", []))
+
+        print(f"Transactions: {tx_count}")
+
+        show_full = input(
+            "\nShow full blockchain? [y/n]: "
+        )
+
+        if show_full.lower() == "y":
+            print(json.dumps(parsed, indent=4))
+
+    except requests.ConnectionError:
+        print(
+            "Connection error. "
+            "Make sure miner.py is running."
+        )
+
+    except Exception as e:
+        print(f"Error: {e}")
