@@ -28,5 +28,3 @@ from datetime import datetime
 CONFIG_FILE = "config.json"
 DEFAULT_NODE_URL = "http://localhost:5000"
 REQUEST_TIMEOUT = 10
-
-
