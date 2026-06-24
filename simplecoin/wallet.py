@@ -215,3 +215,34 @@ def check_transactions():
 
     except Exception as e:
         print(f"Error: {e}")
+
+def generate_ECDSA_keys():
+
+    sk = ecdsa.SigningKey.generate(
+        curve=ecdsa.SECP256k1
+    )
+
+    private_key = sk.to_string().hex()
+
+    vk = sk.get_verifying_key()
+
+    public_key = vk.to_string().hex()
+
+    public_key = base64.b64encode(
+        bytes.fromhex(public_key)
+    )
+
+    filename = input(
+        "Write the name of your new address: "
+    ) + ".txt"
+
+    with open(filename, "w") as f:
+        f.write(
+            f"Private key: {private_key}\n"
+            f"Wallet address / Public key: "
+            f"{public_key.decode()}"
+        )
+
+    print(
+        f"Wallet saved to {filename}"
+    )
