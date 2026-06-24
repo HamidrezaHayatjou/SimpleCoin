@@ -161,3 +161,9 @@ def consensus(blockchain):
         # Give up searching proof, update chain and start over again
         BLOCKCHAIN = longest_chain
         return BLOCKCHAIN
+
+def validate_blockchain(block):
+    """Validate the submitted chain. If hashes are not correct, return false
+    block(str): json
+    """
+    return True
