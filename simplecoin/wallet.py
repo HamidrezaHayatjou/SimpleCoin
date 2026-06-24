@@ -113,3 +113,69 @@ IMPORTANT: save these credentials safely.
 
     else:
         quit()
+
+def send_transaction(addr_from, private_key, addr_to, amount):
+
+    if len(private_key) != 64:
+        print("Invalid private key length.")
+        return
+
+    try:
+        amount = float(amount)
+
+        if amount <= 0:
+            print("Amount must be greater than zero.")
+            return
+
+    except ValueError:
+        print("Invalid amount.")
+        return
+
+    try:
+        base64.b64decode(addr_from)
+        base64.b64decode(addr_to)
+    except Exception:
+        print("Invalid wallet address.")
+        return
+
+    signature, message = sign_ECDSA_msg(
+        private_key,
+        addr_from,
+        addr_to,
+        amount
+    )
+
+    payload = {
+        "from": addr_from,
+        "to": addr_to,
+        "amount": amount,
+        "signature": signature.decode(),
+        "message": message
+    }
+
+    try:
+        res = requests.post(
+            f"{load_node_url()}/txion",
+            json=payload,
+            headers={"Content-Type": "application/json"},
+            timeout=REQUEST_TIMEOUT
+        )
+
+        print(res.text)
+
+        with open("wallet.log", "a") as log:
+            log.write(
+                f"{datetime.now()} | "
+                f"FROM={addr_from[:12]}... "
+                f"TO={addr_to[:12]}... "
+                f"AMOUNT={amount}\n"
+            )
+
+    except requests.Timeout:
+        print("Request timeout.")
+
+    except requests.ConnectionError:
+        print("Cannot connect to blockchain node.")
+
+    except Exception as e:
+        print(f"Transaction failed: {e}")
