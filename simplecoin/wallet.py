@@ -278,3 +278,17 @@ def sign_ECDSA_msg(
     )
 
     return signature, message
+
+if __name__ == "__main__":
+
+    print("""
+=========================================
+ SIMPLE COIN v2.0 - ENHANCED WALLET
+=========================================
+Node: {}
+=========================================
+""".format(load_node_url()))
+
+    wallet()
+
+    input("Press ENTER to exit...")
