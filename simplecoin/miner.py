@@ -48,3 +48,12 @@ def create_genesis_block():
         "proof-of-work": 9,
         "transactions": None},
         "0")
+# Node's blockchain copy
+BLOCKCHAIN = [create_genesis_block()]
+
+""" Stores the transactions that this node has in a list.
+If the node you sent the transaction adds a block
+it will get accepted, but there is a chance it gets
+discarded and your transaction goes back as if it was never
+processed"""
+NODE_PENDING_TRANSACTIONS = []
