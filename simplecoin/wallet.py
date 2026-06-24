@@ -28,3 +28,14 @@ from datetime import datetime
 CONFIG_FILE = "config.json"
 DEFAULT_NODE_URL = "http://localhost:5000"
 REQUEST_TIMEOUT = 10
+
+def load_node_url():
+    try:
+        if Path(CONFIG_FILE).exists():
+            with open(CONFIG_FILE, "r") as f:
+                cfg = json.load(f)
+                return cfg.get("node_url", DEFAULT_NODE_URL)
+    except Exception:
+        pass
+    return DEFAULT_NODE_URL
+
